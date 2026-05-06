@@ -1,0 +1,158 @@
+
+{
+  "entities": {
+    "PersonRecord": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "PersonRecord",
+      "type": "object",
+      "description": "Stores fundamental information about a person fetched from Wikidata, primarily for astrological risk scanning.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the PersonRecord entity. In Firestore, this is the document ID, which corresponds to the 'wikidataId'."
+        },
+        "wikidataId": {
+          "type": "string",
+          "description": "The Wikidata Q-ID for the person. This is stored redundantly within the document for querying purposes."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the person."
+        },
+        "birthDay": {
+          "type": "number",
+          "description": "The day of birth (1-31)."
+        },
+        "birthMonth": {
+          "type": "number",
+          "description": "The month of birth (1-12)."
+        },
+        "birthYear": {
+          "type": "number",
+          "description": "The year of birth."
+        },
+        "description": {
+          "type": "string",
+          "description": "A brief description or profession of the person from Wikidata."
+        },
+        "url": {
+          "type": "string",
+          "description": "URL to the person's Wikipedia page, derived from their Wikidata entry.",
+          "format": "uri"
+        }
+      },
+      "required": [
+        "id",
+        "wikidataId",
+        "name",
+        "birthDay",
+        "birthMonth",
+        "birthYear",
+        "description",
+        "url"
+      ]
+    },
+    "UserSoul": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "UserSoul",
+      "type": "object",
+      "description": "A record of a generated cosmic profile saved in the user's history backup.",
+      "properties": {
+        "name": { "type": "string" },
+        "day": { "type": "number" },
+        "month": { "type": "number" },
+        "year": { "type": "number" },
+        "gender": { "type": "string" },
+        "timestamp": { "type": "number" }
+      },
+      "required": ["name", "day", "month", "year", "gender", "timestamp"]
+    },
+    "YearMeta": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "YearMeta",
+      "type": "object",
+      "description": "Metadata about the data ingestion status for a specific birth year, tracking progress from Wikidata.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the YearMeta entity, which is the string representation of the birth year."
+        },
+        "year": {
+          "type": "number",
+          "description": "The specific birth year this metadata pertains to."
+        },
+        "status": {
+          "type": "string",
+          "description": "The current ingestion status for the year, indicating whether data is pending, being ingested, partially complete, or fully complete.",
+          "format": "enum",
+          "items": {
+            "type": "string"
+          }
+        },
+        "count": {
+          "type": "number",
+          "description": "The total number of PersonRecord entities ingested for this year."
+        },
+        "monthsDone": {
+          "type": "array",
+          "description": "A list of months (1-12) for which Wikidata ingestion has been completed for this year.",
+          "items": {
+            "type": "number"
+          }
+        },
+        "updatedAt": {
+          "type": "number",
+          "description": "Timestamp of the last update to this metadata, in milliseconds since the Unix epoch."
+        }
+      },
+      "required": [
+        "id",
+        "year",
+        "status",
+        "count",
+        "monthsDone",
+        "updatedAt"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "users/{userId}/history/{soulId}",
+        "definition": {
+          "entityName": "UserSoul",
+          "schema": {
+            "$ref": "#/backend/entities/UserSoul"
+          },
+          "description": "Stores a backup of the user's generated profile history."
+        }
+      },
+      {
+        "path": "cosmic_vault_meta/{yearId}",
+        "definition": {
+          "entityName": "YearMeta",
+          "schema": {
+            "$ref": "#/backend/entities/YearMeta"
+          },
+          "description": "Stores metadata for each birth year's data ingestion status."
+        }
+      },
+      {
+        "path": "cosmic_vault_people/{wikidataId}",
+        "definition": {
+          "entityName": "PersonRecord",
+          "schema": {
+            "$ref": "#/backend/entities/PersonRecord"
+          },
+          "description": "Contains detailed records of individuals fetched from Wikidata."
+        }
+      }
+    ]
+  }
+}
